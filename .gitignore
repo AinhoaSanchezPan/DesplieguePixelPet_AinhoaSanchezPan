@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+target/
+
+# Build output
+dist/
+build/
+out/
+.angular/
+
+# Environment and secrets
+.env
+FASES.md
+README.md
+docs/
+scripts/
+.env.*
+!.env.example
+application-local.properties
+
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
