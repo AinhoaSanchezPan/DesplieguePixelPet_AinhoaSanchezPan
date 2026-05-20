@@ -1,0 +1,379 @@
+.app-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  border: 2px solid rgba(144, 111, 141, 0.42);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: #fff0dc;
+  box-shadow:
+    0 4px 9px rgba(84, 47, 123, 0.18),
+    inset 0 -2px 0 rgba(255, 255, 255, 0.68);
+}
+
+.app-nav {
+  width: min(100%, 1320px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.12rem clamp(0.7rem, 2.2vw, 1.35rem);
+}
+
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.app-brand img {
+  width: clamp(108px, 12vw, 150px);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 2px 0 rgba(97, 66, 116, 0.2));
+}
+
+.app-nav-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(0.32rem, 1vw, 0.62rem);
+  flex-wrap: wrap;
+}
+
+.app-nav-button {
+  min-height: 28px;
+  border: 2px solid rgba(112, 77, 135, 0.44);
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  padding: 0 0.62rem;
+  color: #ffffff;
+  font-family: "Lucida Console", "Courier New", monospace;
+  font-size: clamp(0.58rem, 0.85vw, 0.74rem);
+  font-weight: 900;
+  text-decoration: none;
+  box-shadow:
+    0 3px 0 rgba(82, 43, 104, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.app-nav-button:hover {
+  color: #ffffff;
+  transform: translateY(1px);
+  box-shadow:
+    0 2px 0 rgba(82, 43, 104, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.app-nav-button i {
+  font-size: 1.05em;
+}
+
+.app-nav-light {
+  background: #fff7f0;
+  color: #8f65bf;
+}
+
+.app-nav-light:hover {
+  color: #8f65bf;
+}
+
+.app-nav-primary {
+  background: #8a55d6;
+}
+
+.app-session-name {
+  max-width: 130px;
+  overflow: hidden;
+  color: #7a58a6;
+  font-family: "Lucida Console", "Courier New", monospace;
+  font-size: 0.58rem;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.app-notifications {
+  position: relative;
+  display: inline-flex;
+}
+
+.app-notification-button {
+  position: relative;
+  min-width: 34px;
+  padding: 0 0.48rem;
+}
+
+.app-notification-button-active {
+  border-color: rgba(255, 121, 0, 0.72);
+  background: #ff7900;
+  color: #ffffff;
+  box-shadow:
+    0 3px 0 rgba(159, 69, 0, 0.55),
+    0 0 0 4px rgba(255, 121, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+.app-notification-button-active:hover {
+  color: #ffffff;
+}
+
+.app-notification-button-active i {
+  animation: notification-bell-pulse 1.25s ease-in-out infinite;
+}
+
+.app-notification-badge {
+  position: absolute;
+  top: -8px;
+  right: -7px;
+  min-width: 17px;
+  height: 17px;
+  border: 2px solid #fff7f0;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: #ff3b7f;
+  color: #ffffff;
+  font-size: 0.46rem;
+  line-height: 1;
+  box-shadow: 0 2px 0 rgba(82, 43, 104, 0.22);
+}
+
+.app-notification-menu {
+  position: absolute;
+  top: calc(100% + 0.42rem);
+  right: 0;
+  width: min(260px, calc(100vw - 1.2rem));
+  border: 2px solid rgba(112, 77, 135, 0.48);
+  border-radius: 12px;
+  display: grid;
+  gap: 0.38rem;
+  padding: 0.58rem;
+  background: rgba(255, 247, 240, 0.98);
+  color: #7d4c1f;
+  font-family: "Lucida Console", "Courier New", monospace;
+  box-shadow:
+    0 7px 0 rgba(82, 43, 104, 0.2),
+    0 12px 18px rgba(84, 47, 123, 0.18);
+}
+
+.app-notification-menu > strong {
+  color: #4b00ff;
+  font-size: 0.62rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.app-notification-empty,
+.app-notification-item {
+  min-height: 42px;
+  border: 2px solid #f7ad4f;
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.34rem;
+  padding: 0.3rem 0.4rem;
+  background: #fffdf8;
+  color: #7d4c1f;
+  font: inherit;
+  font-size: 0.52rem;
+  font-weight: 900;
+  text-align: left;
+}
+
+.app-notification-item {
+  cursor: pointer;
+}
+
+.app-notification-empty i,
+.app-notification-item i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #4b00ff;
+  color: #ffffff;
+}
+
+.app-notification-item span {
+  min-width: 0;
+  display: grid;
+}
+
+.app-notification-item b,
+.app-notification-item small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-notification-item b {
+  color: #4b00ff;
+}
+
+.app-notification-item small {
+  color: #ff7900;
+  font-size: 0.46rem;
+}
+
+.app-shell {
+  min-height: 100vh;
+  padding-top: 34px;
+  overflow-x: hidden;
+}
+
+.app-footer {
+  border-top: 2px solid rgba(144, 111, 141, 0.24);
+  background: rgba(255, 247, 240, 0.86);
+  color: #7a58a6;
+  font-family: "Lucida Console", "Courier New", monospace;
+}
+
+.app-footer-inner {
+  width: min(100%, 1180px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.55rem clamp(0.75rem, 2vw, 1.2rem);
+  font-size: clamp(0.52rem, 0.9vw, 0.68rem);
+  font-weight: 900;
+  text-align: center;
+}
+
+.app-footer-inner strong {
+  color: #4b00ff;
+  font-size: 0.72rem;
+}
+
+.app-footer-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.app-footer-inner span,
+.app-footer-links a {
+  white-space: nowrap;
+}
+
+.app-footer-links a {
+  color: #ff7900;
+  text-decoration: none;
+}
+
+.app-footer-links a:hover {
+  color: #4b00ff;
+}
+
+@media (max-width: 720px) {
+  .app-header {
+    min-height: 32px;
+    border-radius: 0 0 10px 10px;
+  }
+
+  .app-nav {
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.12rem 0.45rem;
+  }
+
+  .app-brand img {
+    width: clamp(102px, 34vw, 126px);
+  }
+
+  .app-nav-actions {
+    gap: 0.42rem;
+  }
+
+  .app-nav-button {
+    min-height: 28px;
+    border-radius: 8px;
+    padding: 0 0.42rem;
+    font-size: 0.52rem;
+  }
+
+  .app-notification-menu {
+    right: -2.4rem;
+  }
+
+  .app-session-name {
+    display: none;
+  }
+
+  .app-shell {
+    padding-top: 32px;
+  }
+
+  .app-footer-inner {
+    flex-wrap: wrap;
+    gap: 0.38rem 0.55rem;
+    padding-block: 0.5rem;
+  }
+}
+
+@media (max-width: 430px) {
+  .app-nav {
+    gap: 0.3rem;
+  }
+
+  .app-brand img {
+    width: clamp(88px, 30vw, 112px);
+  }
+
+  .app-nav-actions {
+    gap: 0.26rem;
+  }
+
+  .app-nav-button {
+    gap: 0.22rem;
+    padding: 0 0.34rem;
+    font-size: 0.48rem;
+  }
+
+  .app-notification-button {
+    min-width: 30px;
+    padding-inline: 0.36rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .app-nav-button {
+    min-height: 26px;
+    padding: 0 0.28rem;
+    font-size: 0.44rem;
+  }
+
+  .app-brand img {
+    width: 82px;
+  }
+}
+
+@keyframes notification-bell-pulse {
+  0%,
+  100% {
+    transform: rotate(0) scale(1);
+  }
+
+  35% {
+    transform: rotate(-12deg) scale(1.06);
+  }
+
+  70% {
+    transform: rotate(10deg) scale(1.04);
+  }
+}

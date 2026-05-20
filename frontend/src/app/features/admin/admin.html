@@ -1,0 +1,267 @@
+<section class="admin-page">
+  <header class="admin-hero">
+    <div class="admin-title">
+      <span class="admin-kicker">Panel de administrador</span>
+      <h1>Administración de cuentas</h1>
+      <p>Gestiona usuarios, roles, accesos y acciones importantes de PixelPet desde un único lugar.</p>
+    </div>
+
+    <div class="admin-toolbar" aria-label="Acciones de administración">
+      <a class="admin-home-link" routerLink="/inicio">
+        <i class="bi bi-house-heart-fill"></i>
+        Volver al inicio
+      </a>
+      <button class="admin-refresh" type="button" (click)="cargarPanel()" [disabled]="cargando()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Actualizar
+      </button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="admin-alert admin-alert-error" role="alert">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  @if (mensaje()) {
+    <div class="admin-alert admin-alert-ok" role="alert">
+      <i class="bi bi-check-circle-fill"></i>
+      <span>{{ mensaje() }}</span>
+    </div>
+  }
+
+  @if (passwordTemporal()) {
+    <div class="temporary-password" role="status">
+      <span>Contraseña temporal generada</span>
+      <strong>{{ passwordTemporal() }}</strong>
+      <small>Entrégasela al usuario y recomiéndale cambiarla al iniciar sesión.</small>
+    </div>
+  }
+
+  @if (resumen(); as stats) {
+    <div class="summary-grid" aria-label="Resumen de usuarios">
+      <article>
+        <i class="bi bi-people-fill"></i>
+        <span>Usuarios</span>
+        <strong>{{ stats.totalUsers }}</strong>
+      </article>
+      <article>
+        <i class="bi bi-shield-lock-fill"></i>
+        <span>Administradores</span>
+        <strong>{{ stats.adminUsers }}</strong>
+      </article>
+      <article>
+        <i class="bi bi-person-x-fill"></i>
+        <span>Desactivadas</span>
+        <strong>{{ stats.disabledUsers }}</strong>
+      </article>
+    </div>
+  }
+
+  <div class="admin-layout">
+    <section class="admin-card users-card" aria-label="Listado de usuarios">
+      <div class="card-heading">
+        <div>
+          <span>Usuarios</span>
+          <h2>Cuentas registradas</h2>
+        </div>
+        @if (paginaUsuarios(); as pagina) {
+          <em>{{ pagina.totalElements }} total</em>
+        }
+      </div>
+
+      <form class="search-row" [formGroup]="filtrosForm" (ngSubmit)="buscar()">
+        <label class="visually-hidden" for="adminSearch">Buscar usuario</label>
+        <input
+          id="adminSearch"
+          class="form-control"
+          type="search"
+          placeholder="Correo, usuario o código"
+          formControlName="search"
+        />
+        <button type="submit" aria-label="Buscar usuario">
+          <i class="bi bi-search"></i>
+        </button>
+      </form>
+
+      <div class="users-list">
+        @for (usuario of paginaUsuarios()?.content ?? []; track usuario.id) {
+          <button
+            class="user-row"
+            [class.user-row-active]="usuarioSeleccionado()?.id === usuario.id"
+            [class.user-row-deleted]="usuario.deleted"
+            type="button"
+            (click)="seleccionarUsuario(usuario)"
+          >
+            <span class="user-avatar" aria-hidden="true">{{ usuario.username.slice(0, 1).toUpperCase() }}</span>
+            <span class="user-summary">
+              <strong>{{ usuario.username }}</strong>
+              <small>{{ usuario.email }}</small>
+            </span>
+            <em [class.status-off]="!usuario.enabled || usuario.deleted">{{ estadoUsuario(usuario) }}</em>
+          </button>
+        } @empty {
+          <p class="empty-state">No hay usuarios para mostrar.</p>
+        }
+      </div>
+
+      @if (paginaUsuarios(); as pagina) {
+        <div class="pagination-row">
+          <button type="button" (click)="cambiarPagina(-1)" [disabled]="pagina.number === 0" aria-label="Página anterior">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <span>Página {{ pagina.number + 1 }} de {{ pagina.totalPages || 1 }}</span>
+          <button
+            type="button"
+            (click)="cambiarPagina(1)"
+            [disabled]="pagina.number + 1 >= pagina.totalPages"
+            aria-label="Página siguiente"
+          >
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      }
+    </section>
+
+    <section class="admin-card detail-card" aria-label="Detalle de usuario">
+      @if (usuarioSeleccionado(); as usuario) {
+        <div class="detail-header">
+          <div class="detail-avatar" aria-hidden="true">{{ usuario.username.slice(0, 1).toUpperCase() }}</div>
+          <div class="detail-title">
+            <span>Cuenta seleccionada</span>
+            <h2>{{ usuario.username }}</h2>
+            <p>{{ usuario.email }}</p>
+          </div>
+          <span class="role-badge">{{ etiquetaRol(usuario.role) }}</span>
+        </div>
+
+        @if (usuario.deleted) {
+          <div class="deleted-note" role="note">
+            <i class="bi bi-info-circle-fill"></i>
+            <span>Cuenta eliminada. El correo, usuario y código de amigo quedan liberados para nuevos registros.</span>
+          </div>
+        }
+
+        <dl class="detail-grid">
+          <div>
+            <dt>Estado</dt>
+            <dd>{{ estadoUsuario(usuario) }}</dd>
+          </div>
+          <div>
+            <dt>Rol</dt>
+            <dd>{{ etiquetaRol(usuario.role) }}</dd>
+          </div>
+          <div>
+            <dt>Código amigo</dt>
+            <dd>{{ usuario.friendCode || 'Sin código' }}</dd>
+          </div>
+          <div>
+            <dt>Mascota</dt>
+            <dd>{{ usuario.hasPet ? usuario.petName : 'Sin mascota' }}</dd>
+          </div>
+          <div>
+            <dt>Último acceso</dt>
+            <dd>{{ usuario.lastLoginAt ? (usuario.lastLoginAt | date:'short') : 'Sin datos' }}</dd>
+          </div>
+          <div>
+            <dt>Creada</dt>
+            <dd>{{ usuario.createdAt | date:'short' }}</dd>
+          </div>
+          @if (usuario.deletedAt) {
+            <div>
+              <dt>Eliminada</dt>
+              <dd>{{ usuario.deletedAt | date:'short' }}</dd>
+            </div>
+          }
+        </dl>
+
+        <form class="reason-box" [formGroup]="accionForm">
+          <label for="reason">Motivo de la acción</label>
+          <textarea
+            id="reason"
+            class="form-control"
+            formControlName="reason"
+            maxlength="500"
+            rows="3"
+            placeholder="Ejemplo: solicitud del usuario, revisión de seguridad..."
+          ></textarea>
+        </form>
+
+        <div class="action-grid" aria-label="Acciones sobre la cuenta">
+          @if (usuario.enabled && !usuario.deleted) {
+            <button class="action-button action-warning" type="button" (click)="desactivar(usuario)" [disabled]="accionando()">
+              <i class="bi bi-pause-circle-fill"></i>
+              Desactivar
+            </button>
+          } @else if (!usuario.deleted) {
+            <button class="action-button action-success" type="button" (click)="activar(usuario)" [disabled]="accionando()">
+              <i class="bi bi-play-circle-fill"></i>
+              Reactivar
+            </button>
+          }
+          @if (!usuario.deleted) {
+            <button class="action-button action-primary" type="button" (click)="cambiarRol(usuario)" [disabled]="accionando()">
+              <i class="bi bi-person-gear"></i>
+              Cambiar rol
+            </button>
+            <button class="action-button action-neutral" type="button" (click)="resetearPassword(usuario)" [disabled]="accionando()">
+              <i class="bi bi-key-fill"></i>
+              Restablecer contraseña
+            </button>
+            <button class="action-button action-danger" type="button" (click)="eliminar(usuario)" [disabled]="accionando()">
+              <i class="bi bi-trash3-fill"></i>
+              Eliminar
+            </button>
+          }
+        </div>
+
+        <div class="timeline">
+          <div class="section-title">
+            <i class="bi bi-clock-history"></i>
+            <h3>Actividad reciente</h3>
+          </div>
+          @for (evento of actividad(); track evento.id) {
+            <article>
+              <strong>{{ etiquetaEventoCuenta(evento.eventType) }}</strong>
+              <span>{{ evento.createdAt | date:'short' }}</span>
+              <p>{{ evento.description || 'Sin descripción' }}</p>
+            </article>
+          } @empty {
+            <p class="empty-state">Sin actividad registrada.</p>
+          }
+        </div>
+      } @else {
+        <div class="empty-detail">
+          <i class="bi bi-person-bounding-box"></i>
+          <p>Selecciona un usuario para ver su detalle y administrar la cuenta.</p>
+        </div>
+      }
+    </section>
+
+    <section class="admin-card audit-card" aria-label="Auditoría">
+      <div class="card-heading">
+        <div>
+          <span>Auditoría</span>
+          <h2>Últimas acciones</h2>
+        </div>
+      </div>
+
+      <div class="audit-list">
+        @for (item of auditoria(); track item.id) {
+          <article>
+            <strong>{{ etiquetaAccionAuditoria(item.action) }}</strong>
+            <span>{{ item.createdAt | date:'short' }}</span>
+            <p>{{ item.adminUsername }} sobre {{ item.targetUsername || 'sistema' }}</p>
+            @if (item.reason) {
+              <small>{{ item.reason }}</small>
+            }
+          </article>
+        } @empty {
+          <p class="empty-state">Todavía no hay acciones auditadas.</p>
+        }
+      </div>
+    </section>
+  </div>
+</section>

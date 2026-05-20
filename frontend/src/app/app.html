@@ -1,0 +1,87 @@
+<header class="app-header">
+  <nav class="app-nav" aria-label="Navegación principal">
+    <a class="app-brand" [routerLink]="autenticacionService.estaAutenticado() ? '/inicio' : '/acceso'" aria-label="PixelPet">
+      <img src="/assets/icons/logoPixelPetNavbar.png" alt="PixelPet" />
+    </a>
+
+    <div class="app-nav-actions">
+      @if (autenticacionService.estaAutenticado()) {
+        @if (autenticacionService.esAdmin()) {
+          <a class="app-nav-button app-nav-light" routerLink="/admin" routerLinkActive="active" aria-label="Panel de administración">
+            <i class="bi bi-shield-lock"></i>
+          </a>
+        }
+        <span class="app-session-name">
+          {{ autenticacionService.usuarioActual()?.username || 'Sesión activa' }}
+        </span>
+        <div class="app-notifications">
+          <button
+            class="app-nav-button app-nav-light app-notification-button"
+            [class.app-notification-button-active]="notificacionesSocialesService.total() > 0"
+            type="button"
+            (click)="alternarAvisos()"
+            aria-label="Abrir avisos"
+            [attr.aria-expanded]="avisosAbiertos()"
+          >
+            <i class="bi bi-bell-fill"></i>
+            @if (notificacionesSocialesService.total() > 0) {
+              <span class="app-notification-badge">{{ notificacionesSocialesService.total() }}</span>
+            }
+          </button>
+
+          @if (avisosAbiertos()) {
+            <div class="app-notification-menu" role="menu" aria-label="Avisos">
+              <strong>Avisos</strong>
+              @if (notificacionesSocialesService.avisos().length === 0) {
+                <span class="app-notification-empty">
+                  <i class="bi bi-check2-circle"></i>
+                  Sin avisos
+                </span>
+              } @else {
+                @for (aviso of notificacionesSocialesService.avisos(); track aviso.id) {
+                  <button type="button" class="app-notification-item" (click)="abrirAviso(aviso.panel)">
+                    <i [class]="'bi ' + aviso.icon"></i>
+                    <span>
+                      <b>{{ aviso.title }}</b>
+                      <small>{{ aviso.detail }}</small>
+                    </span>
+                  </button>
+                }
+              }
+            </div>
+          }
+        </div>
+        <button class="app-nav-button app-nav-light" type="button" (click)="cerrarSesion()" aria-label="Cerrar sesión">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
+      } @else {
+        <a class="app-nav-button app-nav-light" routerLink="/login" routerLinkActive="active">
+          <i class="bi bi-box-arrow-in-right"></i>
+          Entrar
+        </a>
+        <a class="app-nav-button app-nav-primary" routerLink="/registro" routerLinkActive="active">
+          <i class="bi bi-person-fill"></i>
+          Crear cuenta
+        </a>
+      }
+    </div>
+  </nav>
+</header>
+
+<main class="app-shell">
+  <router-outlet />
+</main>
+
+@if (mostrarFooter()) {
+  <footer class="app-footer" aria-label="Información de PixelPet">
+    <div class="app-footer-inner">
+      <strong>PixelPet</strong>
+      <span>© 2026</span>
+      <span>Cuida, juega y crece con tu mascota.</span>
+      <nav class="app-footer-links" aria-label="Enlaces secundarios">
+        <a routerLink="/privacidad">Privacidad</a>
+        <a routerLink="/terminos">Términos</a>
+      </nav>
+    </div>
+  </footer>
+}

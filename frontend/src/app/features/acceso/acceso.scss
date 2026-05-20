@@ -1,0 +1,534 @@
+.access-view {
+  min-height: calc(100svh - 34px);
+  display: grid;
+  gap: clamp(1.4rem, 4vw, 3rem);
+  padding: clamp(1rem, 3vw, 2.4rem);
+  background: #d8c2ff url("/assets/images/background/FondoSolo.png") center / cover no-repeat fixed;
+  color: #3f2e4f;
+  font-family: "Lucida Console", "Courier New", monospace;
+  overflow: hidden auto;
+}
+
+.access-hero {
+  position: relative;
+  width: min(100%, 1220px);
+  min-height: min(680px, calc(100svh - 82px));
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(320px, 0.95fr) minmax(360px, 1fr);
+  align-items: center;
+  gap: clamp(1.4rem, 4vw, 3.8rem);
+}
+
+.access-device {
+  position: relative;
+  width: min(100%, 520px);
+  justify-self: center;
+  aspect-ratio: 783 / 955;
+  filter: drop-shadow(0 24px 26px rgba(67, 42, 94, 0.28));
+}
+
+.access-egg {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.access-device-screen {
+  position: absolute;
+  left: 21.84%;
+  top: 31.58%;
+  z-index: 1;
+  width: 56.07%;
+  height: 39.72%;
+  overflow: hidden;
+  border-radius: 4.5%;
+  background: #fff7ed;
+}
+
+.access-room {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.access-pet {
+  position: absolute;
+  z-index: 2;
+  width: 24%;
+  height: 24%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 0 rgba(33, 28, 53, 0.16));
+}
+
+.access-pet-dog {
+  left: 35%;
+  bottom: 3%;
+  animation: pet-bounce 2.3s ease-in-out infinite;
+}
+
+.access-pet-cat {
+  right: 25%;
+  bottom: 4%;
+  animation: pet-bounce 2.7s ease-in-out 0.35s infinite;
+}
+
+.access-copy {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: clamp(0.8rem, 1.8vw, 1.15rem);
+  align-content: center;
+  text-shadow: 0 3px 0 rgba(255, 255, 255, 0.72);
+}
+
+.access-copy h1 {
+  max-width: 760px;
+  margin: 0;
+  color: #8d62d5;
+  font-size: clamp(2.35rem, 6vw, 5.3rem);
+  font-weight: 900;
+  line-height: 0.96;
+}
+
+.access-copy p {
+  max-width: 660px;
+  margin: 0;
+  color: #7d4c1f;
+  font-size: clamp(0.82rem, 1.35vw, 1.08rem);
+  font-weight: 900;
+  line-height: 1.55;
+}
+
+.access-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.72rem;
+  margin-top: 0.25rem;
+}
+
+.access-button {
+  min-height: 50px;
+  border: 2px solid rgba(93, 54, 130, 0.48);
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.58rem;
+  padding: 0 1.2rem;
+  color: #ffffff;
+  font-size: clamp(0.78rem, 1.2vw, 1rem);
+  font-weight: 900;
+  text-decoration: none;
+  text-shadow: none;
+  box-shadow:
+    0 5px 0 rgba(72, 34, 111, 0.38),
+    inset 0 2px 0 rgba(255, 255, 255, 0.28);
+}
+
+.access-button:hover {
+  color: #ffffff;
+  transform: translateY(1px);
+  box-shadow:
+    0 4px 0 rgba(72, 34, 111, 0.38),
+    inset 0 2px 0 rgba(255, 255, 255, 0.28);
+}
+
+.access-primary {
+  background: #7b45d1;
+}
+
+.access-secondary {
+  background: #ff7900;
+}
+
+.access-content {
+  width: min(100%, 1180px);
+  margin: 0 auto;
+  display: grid;
+  gap: clamp(1rem, 2.4vw, 1.8rem);
+}
+
+.access-flow-band,
+.access-preview-band,
+.access-final-cta {
+  border: 2px solid rgba(126, 94, 159, 0.64);
+  border-radius: 14px;
+  padding: clamp(1rem, 2.6vw, 1.6rem);
+  background: rgba(255, 247, 239, 0.9);
+  box-shadow:
+    0 8px 0 rgba(91, 62, 126, 0.14),
+    inset 0 0 0 3px rgba(255, 255, 255, 0.52);
+}
+
+.access-section-heading {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 1rem;
+}
+
+.access-section-heading span {
+  color: #7b45d1;
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.access-section-heading h2 {
+  margin: 0;
+  color: #ff7900;
+  font-size: clamp(1.15rem, 2.4vw, 1.8rem);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.access-flow {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.72rem;
+}
+
+.access-flow::before {
+  content: "";
+  position: absolute;
+  top: 27px;
+  left: 8%;
+  right: 8%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(123, 69, 209, 0.22);
+}
+
+.access-flow-item {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  border: 2px solid #f7ad4f;
+  border-radius: 12px;
+  display: grid;
+  gap: 0.34rem;
+  align-content: start;
+  justify-items: center;
+  padding: 0.85rem 0.72rem;
+  background: rgba(255, 253, 247, 0.72);
+  color: #7d4c1f;
+  text-align: center;
+}
+
+.access-flow-node {
+  width: 44px;
+  height: 44px;
+  border: 3px solid rgba(255, 255, 255, 0.78);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #7b45d1;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 900;
+  box-shadow:
+    0 4px 0 rgba(72, 34, 111, 0.28),
+    inset 0 2px 0 rgba(255, 255, 255, 0.26);
+}
+
+.access-flow-item:nth-child(even) .access-flow-node {
+  background: #ff7900;
+}
+
+.access-flow-item strong,
+.access-preview-card strong,
+.preview-copy strong,
+.access-final-cta strong {
+  color: #4b00ff;
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+
+.access-flow-item p,
+.access-preview-card p,
+.preview-copy p,
+.access-final-cta small {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 1.45;
+}
+
+.access-preview-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: clamp(0.85rem, 2vw, 1.3rem);
+  align-items: stretch;
+}
+
+.access-preview-main,
+.access-preview-card {
+  border: 2px solid #f7ad4f;
+  border-radius: 14px;
+  background: rgba(255, 253, 247, 0.72);
+  color: #7d4c1f;
+}
+
+.access-preview-main {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 0.62fr);
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.8rem;
+}
+
+.preview-screen {
+  position: relative;
+  min-height: 260px;
+  overflow: hidden;
+  border: 4px solid #9f8974;
+  border-radius: 12px;
+  background: #fff7ed;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.7);
+}
+
+.preview-screen > img:first-child {
+  width: 100%;
+  height: 100%;
+  min-height: 260px;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.preview-pet {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  width: min(30%, 120px);
+  height: min(30%, 120px);
+  object-fit: contain;
+  image-rendering: pixelated;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 5px 0 rgba(33, 28, 53, 0.16));
+  animation: pet-bounce 2.35s ease-in-out infinite;
+}
+
+.preview-action {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.38rem 0.55rem;
+  background: #7b45d1;
+  color: #ffffff;
+  font-size: 0.58rem;
+  font-weight: 900;
+  box-shadow: 0 4px 0 rgba(72, 34, 111, 0.28);
+}
+
+.preview-copy {
+  display: grid;
+  gap: 0.45rem;
+  align-content: center;
+}
+
+.preview-copy strong {
+  color: #ff7900;
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  line-height: 1.1;
+}
+
+.access-preview-stack {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.access-preview-card {
+  min-height: 110px;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem;
+}
+
+.access-preview-card i {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ff7900;
+  color: #ffffff;
+  font-size: 1.12rem;
+  box-shadow: 0 4px 0 rgba(125, 76, 31, 0.22);
+}
+
+.access-preview-card:nth-child(2) i {
+  background: #7b45d1;
+}
+
+.access-preview-card:nth-child(3) i {
+  background: #ff7ab6;
+}
+
+.access-preview-card span {
+  min-width: 0;
+  display: grid;
+  gap: 0.28rem;
+}
+
+.access-final-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.access-final-cta strong {
+  color: #7d49ca;
+  font-size: clamp(1rem, 2.2vw, 1.4rem);
+}
+
+.access-final-cta span {
+  display: grid;
+  gap: 0.18rem;
+}
+
+.access-final-cta small {
+  color: #7d4c1f;
+}
+
+@keyframes pet-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@media (max-width: 980px) {
+  .access-hero {
+    min-height: auto;
+    grid-template-columns: 1fr;
+    padding-top: 0.5rem;
+    text-align: center;
+  }
+
+  .access-device {
+    width: min(72vw, 410px);
+    order: 2;
+  }
+
+  .access-copy {
+    justify-items: center;
+  }
+
+  .access-actions {
+    justify-content: center;
+  }
+
+  .access-flow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .access-preview-layout,
+  .access-preview-main {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .access-view {
+    min-height: calc(100svh - 32px);
+    padding: 0.9rem;
+    background-attachment: scroll;
+  }
+
+  .access-copy h1 {
+    font-size: clamp(2rem, 12vw, 3.4rem);
+  }
+
+  .access-copy p {
+    font-size: 0.78rem;
+  }
+
+  .access-button {
+    min-height: 46px;
+    width: 100%;
+  }
+
+  .access-actions {
+    width: min(100%, 360px);
+  }
+
+  .access-flow {
+    grid-template-columns: 1fr;
+  }
+
+  .access-flow::before {
+    top: 0;
+    bottom: 0;
+    left: 22px;
+    right: auto;
+    width: 4px;
+    height: auto;
+  }
+
+  .access-flow-item {
+    grid-template-columns: 44px minmax(0, 1fr);
+    justify-items: start;
+    text-align: left;
+  }
+
+  .access-flow-node {
+    grid-row: span 2;
+  }
+
+  .preview-screen,
+  .preview-screen > img:first-child {
+    min-height: 210px;
+  }
+
+  .access-final-cta {
+    display: grid;
+    text-align: center;
+  }
+}
+
+@media (max-width: 430px) {
+  .access-view {
+    padding: 0.7rem;
+  }
+
+  .access-device {
+    width: min(94vw, 330px);
+  }
+
+  .access-flow-band,
+  .access-preview-band,
+  .access-final-cta {
+    border-radius: 12px;
+    padding: 0.85rem;
+  }
+
+  .access-preview-card {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 0.52rem;
+    padding: 0.7rem;
+  }
+
+  .access-preview-card i {
+    width: 36px;
+    height: 36px;
+    font-size: 0.98rem;
+  }
+}

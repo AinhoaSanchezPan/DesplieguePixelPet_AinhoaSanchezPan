@@ -1,0 +1,28 @@
+html,
+body {
+  min-height: 100%;
+}
+
+html {
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  background: #d8c2ff;
+  color: #2f2418;
+  overflow-x: hidden;
+}
+
+button,
+a,
+input {
+  letter-spacing: 0;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #ffd166;
+  outline-offset: 3px;
+}

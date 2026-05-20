@@ -1,0 +1,95 @@
+<section class="auth-view">
+  <div class="auth-card">
+    <div class="mb-4">
+      <p class="text-uppercase fw-semibold text-primary mb-2">PixelPet</p>
+      <h1 class="h3 fw-bold mb-1">Crear cuenta</h1>
+    </div>
+
+    @if (error()) {
+      <div class="alert alert-danger" role="alert">{{ error() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="email">Correo electrónico</label>
+        <input
+          class="form-control"
+          [class.is-invalid]="campoInvalido('email')"
+          id="email"
+          type="email"
+          autocomplete="email"
+          formControlName="email"
+        />
+        @if (campoInvalido('email')) {
+          <div class="invalid-feedback">Introduce un correo electrónico válido.</div>
+        }
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="username">Nombre de usuario</label>
+        <input
+          class="form-control"
+          [class.is-invalid]="campoInvalido('username')"
+          id="username"
+          type="text"
+          autocomplete="username"
+          formControlName="username"
+        />
+        @if (campoInvalido('username')) {
+          <div class="invalid-feedback">Mínimo 3 caracteres.</div>
+        }
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label" for="password">Contraseña</label>
+        <input
+          class="form-control"
+          [class.is-invalid]="campoInvalido('password')"
+          id="password"
+          type="password"
+          autocomplete="new-password"
+          formControlName="password"
+        />
+        @if (passwordInvalida()) {
+          <div class="invalid-feedback">
+            Mínimo 8 caracteres, una mayúscula, una minúscula, un número y un símbolo.
+          </div>
+        }
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label">Elige tu mascota</label>
+        <div class="pet-choice-carousel" aria-label="Selector de mascota">
+          <button class="pet-choice-arrow" type="button" (click)="cambiarMascota(-1)" aria-label="Mascota anterior">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+
+          <button
+            class="pet-choice pet-choice-selected"
+            type="button"
+            (click)="elegirMascota(mascotaActual().species)"
+            [attr.aria-label]="'Elegir ' + mascotaActual().label"
+          >
+            <img [src]="mascotaActual().image" alt="" />
+            <span>{{ mascotaActual().label }}</span>
+            <small>{{ indiceMascota() + 1 }} / {{ mascotasDisponibles.length }}</small>
+          </button>
+
+          <button class="pet-choice-arrow" type="button" (click)="cambiarMascota(1)" aria-label="Mascota siguiente">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary w-100" type="submit" [disabled]="enviando()">
+        <i class="bi bi-person-plus me-2"></i>
+        {{ enviando() ? 'Creando...' : 'Crear cuenta' }}
+      </button>
+    </form>
+
+    <p class="text-secondary text-center mt-4 mb-0">
+      ¿Ya tienes cuenta?
+      <a routerLink="/login">Iniciar sesión</a>
+    </p>
+  </div>
+</section>

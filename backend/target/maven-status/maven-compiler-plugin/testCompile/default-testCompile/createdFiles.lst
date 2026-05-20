@@ -1,0 +1,6 @@
+com\tfg\pixelpet\service\PruebaObjetoInventarioService.class
+com\tfg\pixelpet\security\PruebaJwtService.class
+com\tfg\pixelpet\PruebaIntegracionBaseDatos$SchemaInitializer.class
+com\tfg\pixelpet\PruebaIntegracionBaseDatos.class
+com\tfg\pixelpet\service\PruebaAutenticacionService.class
+com\tfg\pixelpet\service\PruebaMascotaService.class

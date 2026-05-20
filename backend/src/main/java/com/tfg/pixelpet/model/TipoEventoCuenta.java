@@ -1,0 +1,14 @@
+package com.tfg.pixelpet.model;
+
+public enum TipoEventoCuenta {
+    REGISTER,
+    LOGIN_SUCCESS,
+    LOGIN_FAILED,
+    PASSWORD_RESET_REQUESTED,
+    PASSWORD_CHANGED,
+    ACCOUNT_DISABLED,
+    ACCOUNT_ENABLED,
+    ACCOUNT_DELETED,
+    ROLE_CHANGED,
+    ADMIN_ACTION
+}

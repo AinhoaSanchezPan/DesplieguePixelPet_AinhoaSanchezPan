@@ -1,0 +1,773 @@
+<section class="panel-principal">
+  @if (minijuegoAbierto()) {
+    <section class="minigame-fullscreen" aria-label="Juegos">
+      <div class="minigame-full-card" [class.cards-full-card]="minijuegoActual() === 'cartas'">
+        <header class="minigame-full-header">
+          <button type="button" (click)="minijuegoActual() ? volverASeleccionMinijuego() : cerrarMinijuego()" aria-label="Volver">
+            <i class="bi bi-arrow-left"></i>
+            {{ minijuegoActual() ? 'Elegir juego' : 'Volver al huevo' }}
+          </button>
+          <span>
+            @if (minijuegoActual() === 'estrellas') {
+              <strong>Atrapa estrellas</strong>
+              <small>Evita las nubes, recoge estrellas y cúrate con corazones</small>
+            } @else if (minijuegoActual() === 'cartas') {
+              <strong>Memoria pixel</strong>
+              <small>Encuentra las parejas antes de olvidar donde estaban</small>
+            } @else {
+              <strong>Juegos</strong>
+              <small>Elige una prueba para jugar con tu mascota</small>
+            }
+          </span>
+        </header>
+
+        @if (!minijuegoActual()) {
+          <div class="game-selection" aria-label="Selección de juegos">
+            <button type="button" class="game-option game-option-stars" (click)="seleccionarMinijuego('estrellas')">
+              <i class="bi bi-stars"></i>
+              <span>
+                <strong>Atrapa estrellas</strong>
+                <small>Esquiva nubes, recoge estrellas y cura corazones.</small>
+              </span>
+            </button>
+
+            <button type="button" class="game-option game-option-cards" (click)="seleccionarMinijuego('cartas')">
+              <i class="bi bi-grid-3x3-gap-fill"></i>
+              <span>
+                <strong>Memoria pixel</strong>
+                <small>Gira cartas y encuentra todas las parejas.</small>
+              </span>
+            </button>
+          </div>
+        } @else if (minijuegoActual() === 'estrellas') {
+          <div class="minigame-hud minigame-full-hud" aria-label="Marcador del minijuego">
+            <span>
+              <i class="bi bi-star-fill"></i>
+              {{ minijuegoPuntos() }}
+            </span>
+            <span>
+              <i class="bi bi-heart-fill"></i>
+              {{ minijuegoVidas() }}
+            </span>
+            <span>
+              <i class="bi bi-hourglass-split"></i>
+              {{ minijuegoTiempo() }}s
+            </span>
+          </div>
+
+          <div
+            class="minigame-stage minigame-full-stage"
+            (pointerdown)="moverMinijuegoPuntero($event)"
+            (pointermove)="moverMinijuegoPuntero($event)"
+          >
+            <img class="minigame-background" src="/assets/images/rooms/fondoCielo.png" alt="" />
+            <span class="minigame-time-track">
+              <span [style.width.%]="progresoTiempoMinijuego()"></span>
+            </span>
+
+            @for (objeto of minijuegoObjetos(); track objeto.id) {
+              <img
+                [class]="'minigame-object minigame-object-' + objeto.tipo"
+                [src]="spriteObjetoMinijuego(objeto.tipo)"
+                alt=""
+                [style.left.%]="objeto.x"
+                [style.top.%]="objeto.y"
+              />
+            }
+
+            <div class="minigame-player" [style.left.%]="minijuegoJugadorX()">
+              <img [src]="minijuegoMascotaImagen()" alt="" />
+            </div>
+
+            @if (!minijuegoActivo()) {
+              <div class="minigame-overlay">
+                @if (minijuegoTerminado()) {
+                  <strong>{{ minijuegoResultado() }}</strong>
+                  <small>{{ textoRecompensaMinijuego() }}</small>
+                  @if (minijuegoRecompensando()) {
+                    <small>Aplicando premio...</small>
+                  } @else if (minijuegoRecompensaAplicada()) {
+                    <small>Premio recibido.</small>
+                  }
+                } @else {
+                  <strong>Atrapa estrellas</strong>
+                  <small>Consigue 30 puntos para ganar el premio.</small>
+                }
+                <button type="button" (click)="iniciarMinijuego()" [disabled]="minijuegoRecompensando()">
+                  {{ minijuegoTerminado() ? 'Jugar otra vez' : 'Empezar' }}
+                </button>
+              </div>
+            }
+          </div>
+
+          <div class="minigame-controls minigame-full-controls" aria-label="Controles del minijuego">
+            <button type="button" (click)="moverMinijuego('izquierda')" [disabled]="!minijuegoActivo()" aria-label="Mover a la izquierda">
+              <i class="bi bi-arrow-left"></i>
+            </button>
+            <small>Flechas, A/D, botones o arrastra sobre el patio</small>
+            <button type="button" (click)="moverMinijuego('derecha')" [disabled]="!minijuegoActivo()" aria-label="Mover a la derecha">
+              <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        } @else {
+          <div class="minigame-hud minigame-full-hud card-game-hud" aria-label="Marcador de memoria pixel">
+            <span>
+              <i class="bi bi-layers-fill"></i>
+              {{ cartasParejas() }}/4
+            </span>
+            <span>
+              <i class="bi bi-arrow-repeat"></i>
+              {{ cartasIntentos() }}
+            </span>
+            <span>
+              <i class="bi bi-gift-fill"></i>
+              {{ progresoCartasMinijuego() }}%
+            </span>
+          </div>
+
+          <div class="card-game-stage" aria-label="Juego de memoria">
+            <img class="card-game-background" src="/assets/images/background/thumbs/fondoCartas.jpg" alt="" />
+            <div class="card-game-board">
+              @for (carta of cartasMinijuego(); track carta.id) {
+                <button
+                  type="button"
+                  class="memory-card"
+                  [class.is-visible]="carta.descubierta || carta.emparejada"
+                  [class.is-matched]="carta.emparejada"
+                  [disabled]="cartaMinijuegoDeshabilitada(carta)"
+                  (click)="girarCartaMinijuego(carta)"
+                  [attr.aria-label]="'Carta de ' + nombreCartaMinijuego(carta.tipo)"
+                >
+                  <span class="memory-card-inner">
+                    <span class="memory-card-face memory-card-back">
+                      <img [src]="reversoCartaMinijuego()" alt="" />
+                    </span>
+                    <span class="memory-card-face memory-card-front">
+                      <img [src]="carta.imagen" [alt]="nombreCartaMinijuego(carta.tipo)" />
+                    </span>
+                  </span>
+                </button>
+              }
+            </div>
+
+            @if (cartasTerminado()) {
+              <div class="minigame-overlay card-game-overlay">
+                <strong>{{ cartasResultado() }}</strong>
+                <small>{{ textoRecompensaCartas() }}</small>
+                @if (minijuegoRecompensando()) {
+                  <small>Aplicando premio...</small>
+                } @else if (minijuegoRecompensaAplicada()) {
+                  <small>Premio recibido.</small>
+                }
+                <button type="button" (click)="reiniciarCartasMinijuego()" [disabled]="minijuegoRecompensando()">
+                  Jugar otra vez
+                </button>
+              </div>
+            }
+          </div>
+
+          <div class="minigame-controls card-game-controls" aria-label="Controles del juego de cartas">
+            <small>Memoriza las posiciones y encuentra las parejas</small>
+            <button type="button" (click)="reiniciarCartasMinijuego()" [disabled]="minijuegoRecompensando()">
+              <i class="bi bi-arrow-repeat"></i>
+              Reiniciar
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <div class="tama-device" aria-label="PixelPet">
+    <div class="device-stage">
+      <div class="device-brand">PIXELPET</div>
+
+      <div class="device-screen-frame">
+        <div class="device-screen">
+          <div class="screen-content">
+          @if (error()) {
+            <div class="pixel-message pixel-message-error" role="alert">{{ error() }}</div>
+          }
+
+          @if (mensaje()) {
+            <div class="pixel-message pixel-message-ok" role="status">{{ mensaje() }}</div>
+          }
+
+          @if (notificacionSocial()) {
+            <div class="social-notification" role="status">
+              <i class="bi bi-bell-fill"></i>
+              <span>{{ notificacionSocial() }}</span>
+            </div>
+          }
+
+          @if (evolucionMensaje()) {
+            <div class="evolution-notice" role="status">
+              <i class="bi bi-stars"></i>
+              <strong>{{ evolucionEtapa() }}</strong>
+              <span>{{ evolucionMensaje() }}</span>
+            </div>
+          }
+
+          @if (cargandoMascota()) {
+            <div class="screen-loading">
+              <div class="spinner-border text-warning" role="status" aria-label="Cargando"></div>
+            </div>
+          } @else if (mascota()) {
+            @if (editandoNombre()) {
+              <form class="pixel-form pet-edit-form" [formGroup]="editarForm" (ngSubmit)="guardarNombre()" novalidate>
+                <label for="editName">NOMBRE</label>
+                <input
+                  [class.is-invalid]="campoEditarInvalido()"
+                  id="editName"
+                  type="text"
+                  maxlength="80"
+                  formControlName="name"
+                />
+                @if (campoEditarInvalido()) {
+                  <span class="field-error">Mínimo 2 caracteres</span>
+                }
+                <div class="pixel-actions">
+                  <button type="submit" [disabled]="guardandoMascota()">Guardar</button>
+                  <button type="button" (click)="cancelarEdicion()">Volver</button>
+                </div>
+              </form>
+            } @else if (menuAbierto()) {
+              <div class="menu-panel">
+                @if (inventarioAbierto()) {
+                  <div class="inventory-panel" aria-label="Inventario">
+                    <div class="inventory-toolbar">
+                      <button type="button" (click)="volverAAcciones()" aria-label="Volver a acciones">
+                        <i class="bi bi-arrow-left"></i>
+                      </button>
+                      <span>Inventario</span>
+                    </div>
+
+                    @if (cargandoInventario()) {
+                      <div class="inventory-empty">Cargando...</div>
+                    } @else if (inventario().length === 0) {
+                      <div class="inventory-empty">Sin objetos</div>
+                    } @else {
+                      <div class="inventory-list">
+                        @for (inventoryItem of inventario(); track inventoryItem.id) {
+                          <button
+                            class="inventory-item"
+                            type="button"
+                            [disabled]="inventoryItem.quantity <= 0 || objetoEnUso() !== null"
+                            (click)="usarObjeto(inventoryItem)"
+                          >
+                            <span class="inventory-icon">
+                              <i [class]="'bi ' + iconoObjeto(inventoryItem.item.effectType)"></i>
+                            </span>
+                            <span class="inventory-info">
+                              <strong>{{ inventoryItem.item.name }}</strong>
+                              <small>
+                                {{ etiquetaEfecto(inventoryItem.item.effectType) }} +{{ inventoryItem.item.effectValue }}
+                              </small>
+                            </span>
+                            <span class="inventory-quantity">x{{ inventoryItem.quantity }}</span>
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                } @else if (logrosAbierto()) {
+                  <div class="achievement-panel" aria-label="Logros desbloqueados">
+                    <div class="inventory-toolbar">
+                      <button type="button" (click)="volverAAcciones()" aria-label="Volver a acciones">
+                        <i class="bi bi-arrow-left"></i>
+                      </button>
+                      <span>Logros</span>
+                    </div>
+
+                    @if (cargandoLogros()) {
+                      <div class="inventory-empty">Cargando...</div>
+                    } @else if (logros().length === 0) {
+                      <div class="inventory-empty">Sin logros</div>
+                    } @else {
+                      <div class="achievement-list">
+                        @for (logro of logros(); track logro.achievement.id) {
+                          <article [class]="logro.unlocked ? 'achievement-item achievement-unlocked' : 'achievement-item'">
+                            <span class="achievement-icon">
+                              <i [class]="logro.claimed ? 'bi bi-check-circle-fill' : logro.unlocked ? 'bi bi-gift-fill' : 'bi bi-lock-fill'"></i>
+                            </span>
+                            <span class="achievement-info">
+                              <strong>{{ logro.achievement.name }}</strong>
+                              <small>{{ logro.achievement.description }}</small>
+                              <small class="achievement-reward">{{ textoRecompensa(logro) }}</small>
+                              <span class="achievement-progress">
+                                <span class="achievement-track">
+                                  <span class="achievement-fill" [style.width.%]="logro.progressPercent"></span>
+                                </span>
+                                <em>{{ logro.currentValue }}/{{ logro.targetValue }}</em>
+                              </span>
+                            </span>
+                            <span class="achievement-claim">
+                              @if (logro.unlocked && !logro.claimed) {
+                                <button
+                                  type="button"
+                                  [disabled]="logroReclamando() !== null"
+                                  (click)="reclamarLogro(logro)"
+                                  [attr.aria-label]="'Reclamar logro ' + logro.achievement.name"
+                                >
+                                  {{ logroReclamando() === logro.achievement.id ? '...' : 'Reclamar' }}
+                                </button>
+                              } @else {
+                                <small>{{ estadoLogro(logro) }}</small>
+                              }
+                            </span>
+                          </article>
+                        }
+                      </div>
+                    }
+                  </div>
+                } @else if (rutinasAbierto()) {
+                  <div class="daily-panel" aria-label="Rutinas diarias">
+                    <div class="inventory-toolbar">
+                      <button type="button" (click)="volverAAcciones()" aria-label="Volver a acciones">
+                        <i class="bi bi-arrow-left"></i>
+                      </button>
+                      <span>Rutinas</span>
+                    </div>
+
+                    @if (cargandoRutina()) {
+                      <div class="inventory-empty">Cargando...</div>
+                    } @else if (rutinaDiaria(); as rutina) {
+                      <div class="daily-content">
+                        <section class="daily-summary" aria-label="Progreso de rutinas">
+                          <span>
+                            <i class="bi bi-calendar-heart"></i>
+                            Hoy
+                          </span>
+                          <strong>{{ rutina.completedTasks }}/{{ rutina.totalTasks }}</strong>
+                          <small>{{ rutina.rewardClaimed ? 'Recompensa reclamada' : rutina.readyToClaim ? 'Lista para reclamar' : 'Completa tus cuidados' }}</small>
+                        </section>
+
+                        <div class="daily-list">
+                          @for (tarea of rutina.tasks; track tarea.code) {
+                            <article [class]="tarea.completed ? 'daily-task daily-task-complete' : 'daily-task'">
+                              <span class="daily-task-icon">
+                                <i [class]="'bi ' + tarea.icon"></i>
+                              </span>
+                              <span class="daily-task-info">
+                                <strong>{{ tarea.title }}</strong>
+                                <small>{{ tarea.description }}</small>
+                                <span class="daily-task-progress">
+                                  <span class="daily-task-track">
+                                    <span class="daily-task-fill" [style.width.%]="progresoTareaRutina(tarea)"></span>
+                                  </span>
+                                  <em>{{ tarea.currentValue }}/{{ tarea.targetValue }}</em>
+                                </span>
+                              </span>
+                              <span class="daily-task-state">
+                                <i [class]="tarea.completed ? 'bi bi-check-lg' : 'bi bi-hourglass-split'"></i>
+                              </span>
+                            </article>
+                          }
+                        </div>
+
+                        <section class="daily-reward" aria-label="Recompensa diaria">
+                          <span>
+                            <strong>Recompensa</strong>
+                            <small>{{ textoRecompensasRutina(rutina) }}</small>
+                          </span>
+                          <button
+                            type="button"
+                            [disabled]="!rutina.readyToClaim || rutina.rewardClaimed || reclamandoRutina()"
+                            (click)="reclamarRutinaDiaria()"
+                          >
+                            {{ reclamandoRutina() ? '...' : rutina.rewardClaimed ? 'Reclamada' : 'Reclamar' }}
+                          </button>
+                        </section>
+                      </div>
+                    } @else {
+                      <div class="inventory-empty">Sin rutinas</div>
+                    }
+                  </div>
+                } @else if (amigosAbierto()) {
+                  <div class="friends-panel" aria-label="Amigos">
+                    <div class="inventory-toolbar">
+                      <button type="button" (click)="volverAAcciones()" aria-label="Volver a acciones">
+                        <i class="bi bi-arrow-left"></i>
+                      </button>
+                      <span>Amigos</span>
+                    </div>
+
+                    <div class="friends-home">
+                        <div class="friend-code-card" aria-label="Tu código de amistad">
+                          <span>Tu código</span>
+                          <strong>{{ autenticacionService.usuarioActual()?.friendCode || 'Cargando' }}</strong>
+                          <button
+                            type="button"
+                            [disabled]="!autenticacionService.usuarioActual()?.friendCode"
+                            (click)="copiarCodigoAmistad()"
+                            aria-label="Copiar código de amistad"
+                          >
+                            <i class="bi bi-copy"></i>
+                          </button>
+                        </div>
+
+                        <form class="friend-add-form" [formGroup]="amigoForm" (ngSubmit)="enviarSolicitudAmistad()" novalidate>
+                          <input
+                            type="text"
+                            maxlength="16"
+                            formControlName="friendCode"
+                            placeholder="Código"
+                            aria-label="Código de amistad"
+                          />
+                          <button type="submit" [disabled]="enviandoSolicitudAmistad()">
+                            {{ enviandoSolicitudAmistad() ? '...' : 'Agregar' }}
+                          </button>
+                        </form>
+
+                        @if (solicitudesRecibidas().length > 0) {
+                          <div class="friend-section">
+                            <strong>Solicitudes</strong>
+                            @for (solicitud of solicitudesRecibidas(); track solicitud.id) {
+                              <div class="friend-request">
+                                <span>{{ solicitud.requester.username }}</span>
+                                <button type="button" (click)="aceptarSolicitudAmistad(solicitud)" [disabled]="solicitudAmistadEnProceso() !== null">
+                                  <i class="bi bi-check-lg"></i>
+                                </button>
+                                <button type="button" (click)="rechazarSolicitudAmistad(solicitud)" [disabled]="solicitudAmistadEnProceso() !== null">
+                                  <i class="bi bi-x-lg"></i>
+                                </button>
+                              </div>
+                            }
+                          </div>
+                        }
+
+                        @if (solicitudesEnviadas().length > 0) {
+                          <div class="friend-section">
+                            <strong>Enviadas</strong>
+                            @for (solicitud of solicitudesEnviadas(); track solicitud.id) {
+                              <div class="friend-pending">{{ solicitud.addressee.username }}</div>
+                            }
+                          </div>
+                        }
+
+                        @if (cargandoPerfilAmigo()) {
+                          <div class="friend-profile-card">
+                            <div class="inventory-empty">Cargando perfil...</div>
+                          </div>
+                        } @else if (perfilAmigo()) {
+                          <article class="friend-profile-card" aria-label="Perfil de amigo">
+                            <button type="button" class="friend-profile-close" (click)="cerrarPerfilAmigo()" aria-label="Cerrar perfil">
+                              <i class="bi bi-x-lg"></i>
+                            </button>
+                            <strong>{{ perfilAmigo()?.username }}</strong>
+                            @if (perfilAmigo()?.mascota; as mascotaPerfil) {
+                              <div class="friend-pet-preview">
+                                <img [src]="mascotaPerfilImagen(mascotaPerfil)" alt="" />
+                                <span>
+                                  <b>{{ mascotaPerfil.name }}</b>
+                                  <small>{{ etiquetaEtapa(mascotaPerfil.stage) }} · {{ etiquetaEstado(mascotaPerfil.mood) }}</small>
+                                  <small>Edad {{ edadPerfilMascota(mascotaPerfil) }}</small>
+                                </span>
+                              </div>
+                            } @else {
+                              <small>Sin mascota creada</small>
+                            }
+                          </article>
+                        }
+
+                        <div class="friend-section">
+                          <strong>Lista</strong>
+                          @if (cargandoAmigos()) {
+                            <div class="inventory-empty">Cargando...</div>
+                          } @else if (amigos().length === 0) {
+                            <div class="inventory-empty">Sin amigos</div>
+                          } @else {
+                            <div class="friends-list">
+                              @for (amigo of amigos(); track amigo.userId) {
+                                <div class="friend-item">
+                                  <i class="bi bi-person-heart"></i>
+                                  <span>{{ amigo.username }}</span>
+                                  <button type="button" (click)="verPerfilAmigo(amigo)" [disabled]="amigoGestionEnProceso() !== null" aria-label="Ver perfil">
+                                    <i class="bi bi-eye-fill"></i>
+                                  </button>
+                                  <button type="button" (click)="eliminarAmigo(amigo)" [disabled]="amigoGestionEnProceso() !== null" aria-label="Eliminar amigo">
+                                    <i class="bi bi-trash-fill"></i>
+                                  </button>
+                                  <button type="button" (click)="bloquearAmigo(amigo)" [disabled]="amigoGestionEnProceso() !== null" aria-label="Bloquear amigo">
+                                    <i class="bi bi-slash-circle-fill"></i>
+                                  </button>
+                                </div>
+                              }
+                            </div>
+                          }
+                        </div>
+                    </div>
+                  </div>
+                } @else if (minijuegoAbierto()) {
+                  <div class="minigame-panel" aria-label="Atrapa estrellas">
+                    <div class="inventory-toolbar">
+                      <button type="button" (click)="volverAAcciones()" aria-label="Volver a acciones">
+                        <i class="bi bi-arrow-left"></i>
+                      </button>
+                      <span>Atrapa estrellas</span>
+                    </div>
+
+                    <div class="minigame-hud" aria-label="Marcador del minijuego">
+                      <span>
+                        <i class="bi bi-star-fill"></i>
+                        {{ minijuegoPuntos() }}
+                      </span>
+                      <span>
+                        <i class="bi bi-heart-fill"></i>
+                        {{ minijuegoVidas() }}
+                      </span>
+                      <span>
+                        <i class="bi bi-hourglass-split"></i>
+                        {{ minijuegoTiempo() }}s
+                      </span>
+                    </div>
+
+                    <div
+                      class="minigame-stage"
+                      (pointerdown)="moverMinijuegoPuntero($event)"
+                      (pointermove)="moverMinijuegoPuntero($event)"
+                    >
+                      <img class="minigame-background" src="/assets/images/rooms/fondoCielo.png" alt="" />
+                      <span class="minigame-time-track">
+                        <span [style.width.%]="progresoTiempoMinijuego()"></span>
+                      </span>
+
+                      @for (objeto of minijuegoObjetos(); track objeto.id) {
+                        <img
+                          [class]="'minigame-object minigame-object-' + objeto.tipo"
+                          [src]="spriteObjetoMinijuego(objeto.tipo)"
+                          alt=""
+                          [style.left.%]="objeto.x"
+                          [style.top.%]="objeto.y"
+                        />
+                      }
+
+                      <div class="minigame-player" [style.left.%]="minijuegoJugadorX()">
+                        <img [src]="minijuegoMascotaImagen()" alt="" />
+                      </div>
+
+                      @if (!minijuegoActivo()) {
+                        <div class="minigame-overlay">
+                          @if (minijuegoTerminado()) {
+                            <strong>{{ minijuegoResultado() }}</strong>
+                            <small>{{ textoRecompensaMinijuego() }}</small>
+                            @if (minijuegoRecompensando()) {
+                              <small>Aplicando premio...</small>
+                            } @else if (minijuegoRecompensaAplicada()) {
+                              <small>Premio recibido.</small>
+                            }
+                          } @else {
+                            <strong>Atrapa estrellas</strong>
+                            <small>Evita las nubes, recoge estrellas y cúrate con corazones.</small>
+                          }
+                          <button type="button" (click)="iniciarMinijuego()" [disabled]="minijuegoRecompensando()">
+                            {{ minijuegoTerminado() ? 'Jugar otra vez' : 'Empezar' }}
+                          </button>
+                        </div>
+                      }
+                    </div>
+
+                    <div class="minigame-controls" aria-label="Controles del minijuego">
+                      <button type="button" (click)="moverMinijuego('izquierda')" [disabled]="!minijuegoActivo()" aria-label="Mover a la izquierda">
+                        <i class="bi bi-arrow-left"></i>
+                      </button>
+                      <small>Usa las flechas o arrastra</small>
+                      <button type="button" (click)="moverMinijuego('derecha')" [disabled]="!minijuegoActivo()" aria-label="Mover a la derecha">
+                        <i class="bi bi-arrow-right"></i>
+                      </button>
+                    </div>
+                  </div>
+                } @else if (submenuAccion()) {
+                  <div class="action-options-panel" aria-label="Opciones de acción">
+                    <div class="inventory-toolbar">
+                      <button type="button" (click)="volverAAcciones()" aria-label="Volver a acciones">
+                        <i class="bi bi-arrow-left"></i>
+                      </button>
+                      <span>{{ tituloPantalla() }}</span>
+                    </div>
+
+                    <div class="action-options-list inventory-list">
+                      @for (opcion of opcionesAccionActual(); track opcion.id) {
+                        <button
+                          class="action-option-item inventory-item"
+                          type="button"
+                          [disabled]="accionActualDeshabilitada()"
+                          (click)="ejecutarOpcionActual(opcion)"
+                        >
+                          <span class="action-option-icon inventory-icon">
+                            <i [class]="'bi ' + opcion.icon"></i>
+                          </span>
+                          <span class="action-option-copy inventory-info">
+                            <strong>{{ opcion.label }}</strong>
+                            <small>{{ opcion.detalle }}</small>
+                            <span class="action-effects" aria-label="Efectos de la opción">
+                              @for (efecto of efectosPositivos(opcion); track efecto.tipo) {
+                                <small [class]="'action-effect ' + claseEfectoAccion(efecto.valor)">
+                                  {{ etiquetaEfectoAccion(efecto.tipo) }} {{ valorEfectoAccion(efecto.valor) }}
+                                </small>
+                              }
+                            </span>
+                          </span>
+                          <em class="action-option-cta inventory-quantity">{{ accionEnCurso() === submenuAccion() ? '...' : 'Usar' }}</em>
+                        </button>
+                      }
+                    </div>
+                  </div>
+                } @else {
+                  <div class="menu-grid" aria-label="Menú de acciones">
+                    @for (action of acciones; track action.accion) {
+                      <button
+                        [class]="'menu-button ' + action.color"
+                        type="button"
+                        [disabled]="accionDeshabilitada(action.accion)"
+                        (click)="abrirSubmenuAccion(action.accion)"
+                      >
+                        <i [class]="'bi ' + action.icon"></i>
+                        <span>{{ accionEnCurso() === action.accion ? '...' : action.label }}</span>
+                      </button>
+                    }
+                    <button class="menu-button action-inventory" type="button" (click)="abrirInventario()">
+                      <i class="bi bi-bag-fill"></i>
+                      <span>Objetos</span>
+                    </button>
+                    <button class="menu-button action-achievement" type="button" (click)="abrirLogros()">
+                      <i class="bi bi-trophy-fill"></i>
+                      <span>Logros</span>
+                      @if (logrosPendientes() > 0) {
+                        <em class="menu-badge">{{ logrosPendientes() }}</em>
+                      }
+                    </button>
+                    <button class="menu-button action-daily" type="button" (click)="abrirRutinas()">
+                      <i class="bi bi-calendar-heart-fill"></i>
+                      <span>Rutinas</span>
+                    </button>
+                    <button class="menu-button action-minigame" type="button" (click)="abrirMinijuego()" [disabled]="accionDeshabilitada('play')">
+                      <i class="bi bi-stars"></i>
+                      <span>Juegos</span>
+                    </button>
+                    <button class="menu-button action-friends" type="button" (click)="abrirAmigos()">
+                      <i class="bi bi-people-fill"></i>
+                      <span>Amigos</span>
+                      @if (notificacionesSociales() > 0) {
+                        <em class="menu-badge">{{ notificacionesSociales() }}</em>
+                      }
+                    </button>
+                    <button class="menu-button action-edit" type="button" (click)="activarEdicion()">
+                      <i class="bi bi-pencil-fill"></i>
+                      <span>Editar</span>
+                    </button>
+                    <button class="menu-button action-back" type="button" (click)="cerrarMenu()">
+                      <i class="bi bi-arrow-left"></i>
+                      <span>Volver</span>
+                    </button>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="pet-playfield">
+                <div [class]="'room-scene ' + claseEstadoMascota()" role="img" [attr.aria-label]="descripcionEscena()">
+                  <img class="room-background" [src]="habitacionImagen()" alt="" />
+                  <div [class]="'room-pet ' + clasePosicionMascota() + ' ' + efectoMascota()">
+                    <img [class]="'pet-image ' + animacionMascota()" [src]="mascotaImagen()" alt="" />
+                  </div>
+                </div>
+              </div>
+            }
+          } @else {
+            <form class="pixel-form naming-form" [formGroup]="crearForm" (ngSubmit)="crearMascota()" novalidate>
+              <div class="mini-egg" aria-hidden="true"></div>
+              <h1>ELIGE EL NOMBRE DE TU MASCOTA</h1>
+              <label for="petName">NOMBRE</label>
+              <input
+                [class.is-invalid]="campoCrearInvalido()"
+                id="petName"
+                type="text"
+                maxlength="80"
+                formControlName="name"
+              />
+              @if (campoCrearInvalido()) {
+                <span class="field-error">Mínimo 2 caracteres</span>
+              }
+              <button type="submit" [disabled]="guardandoMascota()">
+                {{ guardandoMascota() ? '...' : 'CREAR' }}
+              </button>
+            </form>
+          }
+          </div>
+        </div>
+      </div>
+
+      <div class="device-buttons" aria-label="Botones de PixelPet">
+        <button
+          type="button"
+          (click)="alternarMenu()"
+          [disabled]="!mascota() || editandoNombre()"
+          aria-label="Abrir menú de acciones"
+        ></button>
+        <button
+          type="button"
+          (click)="alternarMenu()"
+          [disabled]="!mascota() || editandoNombre()"
+          aria-label="Abrir menú de acciones"
+        ></button>
+        <button
+          type="button"
+          (click)="alternarMenu()"
+          [disabled]="!mascota() || editandoNombre()"
+          aria-label="Abrir menú de acciones"
+        ></button>
+      </div>
+    </div>
+
+    @if (mascota()) {
+      <aside class="needs-panel" aria-label="Necesidades de la mascota">
+        <div class="needs-header">
+          <i class="bi bi-activity"></i>
+          <span>Estado</span>
+        </div>
+        <div class="needs-state">
+          <strong>{{ mascota()?.name }}</strong>
+          <span>{{ etiquetaEstado(mascota()?.mood || '') }}</span>
+        </div>
+        <div class="evolution-card" aria-label="Evolución de la mascota">
+          <div class="evolution-top">
+            <span>
+              <i class="bi bi-stars"></i>
+              {{ etiquetaEtapa(mascota()?.stage || '') }}
+            </span>
+            <strong>{{ edadMascota() }}</strong>
+          </div>
+          @if (siguienteEvolucion(); as evolucion) {
+            <div class="age-progress">
+              <span class="age-track" role="progressbar" [attr.aria-valuenow]="progresoSiguienteEvolucion()" aria-valuemin="0" aria-valuemax="100">
+                <span class="age-fill" [style.width.%]="progresoSiguienteEvolucion()"></span>
+              </span>
+              <small>{{ evolucion.label }} {{ progresoSiguienteEvolucion() }}%</small>
+            </div>
+            <div class="evolution-requirements">
+              @for (requisito of requisitosSiguienteEvolucion(); track requisito) {
+                <span>{{ requisito }}</span>
+              }
+            </div>
+          } @else {
+            <small class="evolution-complete">Etapa máxima alcanzada</small>
+          }
+        </div>
+        <div class="needs-list">
+          @for (stat of estadisticas(); track stat.label) {
+            <div class="needs-stat">
+              <span class="needs-label">
+                <i [class]="'bi ' + stat.icon"></i>
+                {{ stat.label }}
+              </span>
+              <div class="needs-track" role="progressbar" [attr.aria-valuenow]="stat.value" aria-valuemin="0" aria-valuemax="100">
+                <div [class]="'needs-fill ' + stat.tone" [style.width.%]="stat.value"></div>
+              </div>
+              <strong>{{ stat.value }}</strong>
+            </div>
+          }
+        </div>
+      </aside>
+    }
+  </div>
+</section>

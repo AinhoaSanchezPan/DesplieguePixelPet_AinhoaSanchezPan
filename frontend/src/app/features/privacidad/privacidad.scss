@@ -1,0 +1,75 @@
+.legal-view {
+  min-height: calc(100svh - 34px);
+  padding: clamp(1rem, 3vw, 2.25rem);
+  display: grid;
+  place-items: start center;
+  background: #d8c2ff url("/assets/images/background/FondoSolo.png") center / cover no-repeat fixed;
+  color: #3f2e4f;
+  font-family: "Lucida Console", "Courier New", monospace;
+}
+
+.legal-panel {
+  width: min(100%, 920px);
+  border: 2px solid rgba(112, 77, 135, 0.34);
+  border-radius: 8px;
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 1.8rem);
+  background: rgba(255, 247, 240, 0.96);
+  box-shadow: 0 8px 0 rgba(82, 43, 104, 0.18);
+}
+
+.legal-back {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #8a55d6;
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.legal-header {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.legal-header span {
+  color: #ff7900;
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.legal-header h1 {
+  margin: 0;
+  color: #4b00ff;
+  font-size: clamp(1.65rem, 4vw, 2.8rem);
+  line-height: 1.05;
+}
+
+.legal-header p,
+.legal-content p {
+  margin: 0;
+  color: #7d4c1f;
+  font-size: clamp(0.72rem, 1.4vw, 0.9rem);
+  font-weight: 900;
+  line-height: 1.7;
+}
+
+.legal-content {
+  display: grid;
+  gap: 1rem;
+}
+
+.legal-content section {
+  display: grid;
+  gap: 0.28rem;
+}
+
+.legal-content h2 {
+  margin: 0;
+  color: #8a55d6;
+  font-size: clamp(0.88rem, 1.8vw, 1.08rem);
+}
